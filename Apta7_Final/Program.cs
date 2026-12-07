@@ -5,14 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// 1. Дерекқор контекстін тіркеу
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. ASP.NET Core Identity қызметтерін қосу
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 8;
@@ -26,7 +23,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Production үшін қауіпсіздік баптаулары
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -38,7 +35,6 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// 3. Аутентификация мен Авторизация
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -46,13 +42,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 4. Рөлдерді және Admin пайдаланушысын бастапқы толтыру
+// Рөлдерді бастапқы толтыру
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
-        await DbSeeder.SeedRolesAndAdminAsync(services);
+        await DbSeeder.SeedRolesAndAdminAsync(services, builder.Configuration);
     }
     catch (Exception ex)
     {

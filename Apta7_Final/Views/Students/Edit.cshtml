@@ -1,0 +1,45 @@
+﻿@model Apta7_Final.Models.Student
+@{
+    ViewData["Title"] = "Студентті өзгерту";
+}
+
+<h2>Студентті өзгерту</h2>
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ProfileImagePath" />
+
+            <div class="form-group mb-3">
+                <label asp-for="FirstName" class="control-label">Аты</label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="LastName" class="control-label">Тегі</label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Specialty" class="control-label">Мамандығы</label>
+                <input asp-for="Specialty" class="form-control" />
+                <span asp-validation-for="Specialty" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label for="imageFile" class="control-label">Жаңа сурет (міндетті емес)</label>
+                <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/jpeg, image/png" />
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Сақтау" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Артқа</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

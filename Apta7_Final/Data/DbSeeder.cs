@@ -5,7 +5,7 @@ namespace Apta7_Final.Data
 {
     public static class DbSeeder
     {
-        public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider)
+        public static async Task SeedRolesAndAdminAsync(IServiceProvider serviceProvider, IConfiguration configuration)
         {
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -17,9 +17,13 @@ namespace Apta7_Final.Data
                     await roleManager.CreateAsync(new IdentityRole(roleName));
             }
 
-            var adminEmail = "admin@example.com";
-            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            // Құпияларды appsettings.json-нан аламыз
+            var adminEmail = configuration["AdminSettings:Email"];
+            var adminPassword = configuration["AdminSettings:Password"];
 
+            if (string.IsNullOrEmpty(adminEmail) || string.IsNullOrEmpty(adminPassword)) return;
+
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
             {
                 var newAdmin = new ApplicationUser
@@ -31,7 +35,7 @@ namespace Apta7_Final.Data
                     EmailConfirmed = true
                 };
 
-                var createPowerUser = await userManager.CreateAsync(newAdmin, "Admin123!");
+                var createPowerUser = await userManager.CreateAsync(newAdmin, adminPassword);
                 if (createPowerUser.Succeeded)
                     await userManager.AddToRoleAsync(newAdmin, "Admin");
             }
